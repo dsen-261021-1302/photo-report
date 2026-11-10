@@ -21,3 +21,9 @@ The main app at `/photo-report/` is not changed by anything in this folder.
 - On first open, if the main app's offline handler served the beta page, the beta puts the main page back in the main cache.
 
 Promote to main only when Don says so.
+
+## v1.3.1-beta (2026-11-10)
+- "This photo is" banner at the top of each binder photo: form, title, page, and the next document in the tab.
+- New document now takes the next form in the tab automatically (button shows which one).
+- Previous doc / Skip doc buttons move the current photo to the right document if a label slid.
+- Tab list no longer strikes out forms missing from the first binder copy (the second copy is complete).

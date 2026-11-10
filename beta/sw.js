@@ -2,7 +2,7 @@
 // Separate from the main app: its own cache names (prefix "beta-"), and it only ever deletes its own old caches.
 // Weak signal: if the network hasn't answered in 3 seconds, the saved copy opens instead.
 // To publish an update: change VERSION, upload. Phones pick it up the next time they open the beta with signal.
-const VERSION = "beta-2026-11-10a";
+const VERSION = "beta-2026-11-10b";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("beta-") && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
