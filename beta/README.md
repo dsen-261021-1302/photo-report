@@ -1,4 +1,4 @@
-# Photo Report BETA (v1.3.0-beta, 2026-11-10)
+# Photo Report BETA (v1.3.1-beta, 2026-11-10)
 
 Test copy of the app. **Link:** https://dsen-261021-1302.github.io/photo-report/beta/
 
