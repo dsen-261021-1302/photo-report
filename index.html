@@ -110,6 +110,13 @@ main .wrap{padding-block:14px;display:grid;gap:12px}
 .sendopt{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--plate);display:grid;gap:4px;text-align:left;cursor:pointer}
 .sendopt[aria-pressed="true"]{border:2px solid var(--ok);background:var(--ok-bg)}
 .sendopt b{font-size:15.5px}
+.chip.miss{opacity:.45;text-decoration:line-through}
+.bnow{border:2px solid var(--amber);background:var(--amber-bg);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.bnow .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.bnow .big{font-size:20px;font-weight:800;line-height:1.2}
+.bnow .row{margin-top:8px}
+.bcol{flex-direction:column!important;align-items:center;justify-content:center;text-align:center}
+.chip.t-Blue{border-left:5px solid #1f6fd1}.chip.t-Green{border-left:5px solid #1e9a4b}.chip.t-Red{border-left:5px solid #d23b33}.chip.t-Gray{border-left:5px solid #7b8794}.chip.t-Yellow{border-left:5px solid #d9a400}.chip.t-White{border-left:5px solid #bbb}
 .ver{font:500 11.5px var(--f-mono);color:var(--muted);text-align:center}
 </style>
 </head>
@@ -165,7 +172,7 @@ main .wrap{padding-block:14px;display:grid;gap:12px}
 <script>
 (() => {
 "use strict";
-const VERSION = "1.2.5 · 2026-10-27";
+const VERSION = "1.3.0 · 2026-12-18";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ls = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(_){ return d; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(_){} } };
@@ -192,7 +199,13 @@ const TYPES = {
             fields:[["ra","Rental agreement #",""]], dir:true},
   site:    {name:"Site photos", short:"Site Photos", desc:"General, marketing", hint:"Anything worth keeping. Add a caption to each photo.",
             fields:[]},
+  binder:  {name:"Binder / manual pages", short:"Binder", desc:"Catalog, manual or binder pages", hint:"Lay the page flat, light from the side, all four edges in the frame. Pick the tab and document once; after that tap 📷 Next page. Flag handwriting as Markup.",
+            fields:[]},
 };
+const BINDER_PRESET = {name:"Dynasty VRLA Complete Catalog Binder 41-6222", tabs:[{"t":"Front matter","c":"White","f":[["41-7847","JCI Specialty Battery Cross Reference (Rev 3/98)",1],["41-6960","Catalog Registration Card",1],["41-6978","Table of Contents",1],["41-3197","Literature Order Form",1]]},{"t":"Deep Cycle Series","c":"Blue","f":[["41-7961","DCS Brochure",1],["41-7956","DCS-33",1],["41-7957","DCS-50",1],["41-7958","DCS-75",1],["41-7959","DCS-88",1],["41-7960","DCS-100",1]]},{"t":"Broadband Series","c":"Blue","f":[["41-7922","Broadband Series Brochure",1],["41-7903","BBA-160RT",1],["41-7136","BBG-165RT",1],["41-7904","BBG-180RT",1]]},{"t":"UPS High Rate Series","c":"Blue","f":[["41-7811","UPS High Rate Series Brochure",1],["41-7378","UPS12-100",1],["41-7106","UPS12-140",1],["41-7107","UPS12-170",1],["41-7532","UPS12-200",1],["41-7108","UPS12-270",1],["41-7109","UPS12-310",1],["41-7110","UPS12-370",1],["41-7111","UPS12-475",1],["41-7112","UPS6-620",1]]},{"t":"Multi-Purpose Series","c":"Blue","f":[["41-6388MPS","MPS12-33",1],["41-7107MPS","MPS12-50",1],["41-6390MPS","MPS12-75",1],["41-6511MPS","MPS12-88",1],["41-6233MPS","MPS12-100",1]]},{"t":"TEL Long Duration Series","c":"Blue","f":[["41-7792","TEL Long Duration Series Brochure",1],["41-7099","TEL12-30",1],["41-7098","TEL12-30/SLC",1],["41-7101","TEL12-45",1],["41-7100","TEL12-45/SLC",1],["41-7102","TEL12-70",1],["41-7219","TEL12-80",1],["41-7225","TEL12-80/SLC",1],["41-7103","TEL12-90",1],["41-7827","TEL12-105F",1],["41-7104","TEL12-125",1],["41-7105","TEL6-180",1]]},{"t":"Telecom Racks Systems","c":"Blue","f":[["41-7813","TEL Rack Brochure",1],["41-7818","Rack Selection Guide",1]]},{"t":"Battery Racks & Cabinets","c":"Blue","f":[["41-7926","Cabinet System Brochure",1]]},{"t":"Battery Accessories","c":"Blue","f":[["41-7492","VRLA Battery Accessories",1]]},{"t":"VRLA Battery Application","c":"Green","f":[["41-7327","Dynasty Batteries & their Applications",1],["41-7954","Extended Run Time for UPS",1],["41-7955","Engine Starting Applications",1],["41-7952","Parallel Operation of Batteries",1]]},{"t":"VRLA Battery Systems Sizing","c":"Green","f":[["41-7334","UPS Applications & Sizing",1],["41-7361","Communications Applications & Sizing",1]]},{"t":"VRLA Battery Life & Temperature","c":"Green","f":[["41-7329","Life Expectancy",1],["41-7953","Electrolyte Freeze Protection",1],["41-7944","Thermal Runaway - Its Cause & Prevention",1]]},{"t":"VRLA Battery Charging","c":"Green","f":[["41-2128","Charging Dynasty Batteries",1],["41-2129","Constant Voltage Charger Selection",1],["41-2130","Recharge Time Determination",1],["41-2131","Charger Output AC Ripple Voltage",1]]},{"t":"VRLA Battery Testing","c":"Green","f":[["41-7135","Acceptance & Performance Testing",1],["41-7271","Impedance & Conductance Testing",1],["41-7264","Integrity Testing",1]]},{"t":"VRLA Battery Room Considerations","c":"Green","f":[["41-6739","AGM/Gel Gassing & Ventilation",1]]},{"t":"VRLA Battery Inventory Control","c":"Red","f":[["41-7272","Self Discharge & Inventory Control",1]]},{"t":"VRLA Battery Maintenance","c":"Red","f":[["41-7546","Periodic Maintenance Instructions",1]]},{"t":"VRLA Battery Install & Start-up","c":"Red","f":[["41-7525","Battery Installation & Start-up Guide",1],["41-6980","Installation, Operation & Maintenance Instr.",1],["41-7471","Operational Qualification",1]]},{"t":"VRLA Battery Recycling & Safety","c":"Red","f":[["41-9702","Immobilized Electrolytes",1],["41-8797","Material Safety Data Sheet L-83",1],["41-9701","Material Safety Data Sheet L-84",1]]},{"t":"VRLA Technical Papers","c":"Gray","f":[["41-6867","Thermal Management of VRLA Batteries",1],["41-7943","Lead Acid Batteries - Problems & Solutions",1]]},{"t":"Lead Acid Battery Terminology","c":"Gray","f":[["41-7745","Terminology Glossary Pamphlet",1]]},{"t":"Warranty Policies","c":"Yellow","f":[["41-7258","TEL Long Duration Warranty",1],["41-7259","UPS High Rate Warranty",1],["41-7260","DCS Deep Cycle Warranty",1],["41-7261","MPS Multi-Purpose Warranty",1],["41-7919","Broadband Series Warranty",1],["41-6871","Terms & Conditions",1]]}]};
+const BFLAGS = [["markup","Markup / handwriting"],["poor","Poor print"],["divider","Divider / tab"],["blankback","Back is blank"]];
+const btag = p => p.form ? `${p.form} p${p.page||1}` : (p.page?`p${p.page}`:"");
+const tabOf = name => BINDER_PRESET.tabs.find(t=>t.t===name);
 // Strip / scrap: what each photo shows. Board names from "Circuit Boards / Printed Wire Assemblies" (NPower, 2015-04-13).
 const PARTS = [
   ["Unit", ["Nameplate","Whole unit"]],
@@ -237,11 +250,11 @@ async function loadImg(file){
   try{ return await createImageBitmap(file,{imageOrientation:"from-image"}); }
   catch(_){ return await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(file); }); }
 }
-async function prepare(file){
-  const img=await loadImg(file); const W=img.width, H=img.height;
-  const s=Math.min(1,2000/Math.max(W,H)); const c=document.createElement("canvas"); c.width=Math.round(W*s); c.height=Math.round(H*s);
+async function prepare(file, opt){
+  opt=opt||{}; const img=await loadImg(file); const W=img.width, H=img.height;
+  const s=Math.min(1,(opt.full?4000:2000)/Math.max(W,H)); const c=document.createElement("canvas"); c.width=Math.round(W*s); c.height=Math.round(H*s);
   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-  const blob=await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",0.85));
+  const blob=await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",opt.full?0.9:0.85));
   const qs=Math.min(1,640/Math.max(W,H)); const qc=document.createElement("canvas"); qc.width=Math.max(1,Math.round(W*qs)); qc.height=Math.max(1,Math.round(H*qs));
   const g=qc.getContext("2d"); g.drawImage(img,0,0,qc.width,qc.height);
   const d=g.getImageData(0,0,qc.width,qc.height).data, w=qc.width, h=qc.height;
@@ -253,7 +266,13 @@ async function prepare(file){
   const sharp=ln?(lq/ln-(ls_/ln)**2):0, bright=sum/(w*h);
   const issues=[]; if (sharp<120) issues.push("Blurry? Hold steady or tap the screen to focus"); if (spot>0.2) issues.push("Possible glare spot. Zoom in and check no text is washed out");
   if (bright<55) issues.push("Too dark. Add light or step closer"); if (Math.min(W,H)<900) issues.push("Low resolution. Move closer or use the main camera");
-  return {blob, w:c.width, h:c.height, q:{ok:!issues.length, issues, sharpness:Math.round(sharp), brightness:Math.round(bright), glare_spot_pct:Math.round(100*spot)}};
+  let edges=null;
+  if (opt.edges){ const st=Math.max(3,Math.round(0.02*Math.min(w,h))); const side={top:0,bottom:0,left:0,right:0}, cnt={top:0,bottom:0,left:0,right:0};
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const i=4*(y*w+x); const mx=Math.max(d[i],d[i+1],d[i+2]), mn=Math.min(d[i],d[i+1],d[i+2]); const paper=gray[y*w+x]>170 && (mx-mn)<40;
+      const hit=k=>{ cnt[k]++; if(paper) side[k]++; }; if(y<st) hit("top"); if(y>=h-st) hit("bottom"); if(x<st) hit("left"); if(x>=w-st) hit("right"); }
+    edges={}; Object.keys(side).forEach(k=>edges[k]=Math.round(100*side[k]/cnt[k]));
+    const cut=Object.keys(edges).filter(k=>edges[k]>=60); if (cut.length) issues.push(`Paper touches the ${cut.join(" and ")} edge. Check the page isn't cut off`); }
+  return {blob, w:c.width, h:c.height, q:{ok:!issues.length, issues, sharpness:Math.round(sharp), brightness:Math.round(bright), glare_spot_pct:Math.round(100*spot), paper_at_edge_pct:edges||undefined}};
 }
 
 // ---------- views ----------
@@ -294,13 +313,18 @@ async function renderRep(){
   $("rhint").textContent = T.hint;
   $("rnotes").value = r.notes||"";
   // coverage
-  $("covcard").hidden = r.type!=="asset" && r.type!=="strip";
+  $("covcard").hidden = r.type!=="asset" && r.type!=="strip" && r.type!=="binder";
+  if (r.type==="binder"){ $("covcard").querySelector("h2").textContent="Binder coverage";
+    const forms=new Set(r.photos.map(p=>p.form).filter(Boolean)), un=r.photos.filter(p=>!p.form).length, mk=r.photos.filter(p=>(p.flags||[]).includes("markup")).length;
+    const all=BINDER_PRESET.tabs.flatMap(t=>t.f.filter(f=>f[2]).map(f=>f[0])), done=all.filter(f=>forms.has(f)).length;
+    $("covtxt").textContent = r.f.preset==="none" ? "" : `${done} of ${all.length} documents in the binder have at least one page in this report.`;
+    $("cov").innerHTML = `<span class="cv have">${forms.size} document${forms.size===1?"":"s"}</span><span class="cv have">${r.photos.length} page${r.photos.length===1?"":"s"}</span>${mk?`<span class="cv have">${mk} markup</span>`:""}${un?`<span class="cv miss">${un} without form #</span>`:""}${r.f.full==="1"?`<span class="cv have">Full resolution</span>`:""}`; }
   if (r.type==="strip"){ $("covcard").querySelector("h2").textContent="Unit coverage";
     const plate=r.photos.some(p=>p.tag==="Nameplate"), parts=r.photos.filter(p=>p.tag&&!p.closeup&&p.tag!=="Nameplate"&&p.tag!=="Whole unit"), un=r.photos.filter(p=>!p.tag).length;
     const kinds=new Set(parts.map(p=>p.tag)).size, qty=parts.reduce((n,p)=>n+(p.qty||1),0);
     $("covtxt").textContent = `${r.f.actions||""}`;
     $("cov").innerHTML = `<span class="cv ${plate?"have":"miss"}">Nameplate ${plate?"✓":"missing"}</span><span class="cv have">${kinds} part type${kinds===1?"":"s"} · ${qty} pcs</span>${un?`<span class="cv miss">${un} not tagged</span>`:""}`;
-  } else $("covcard").querySelector("h2").textContent="Trailer coverage";
+  } else if (r.type!=="binder") $("covcard").querySelector("h2").textContent="Trailer coverage";
   if (r.type==="asset"){
     const have={}; new Set(r.photos.map(p=>p.tag).filter(Boolean)).forEach(t=>{ const p=prefixOf(t); if (p) have[p]=(have[p]||0)+1; });
     const trailer = r.siteType!=="standalone";
@@ -339,7 +363,7 @@ function renderForm(){
     ${r.type==="handoff"?`<div class="fld"><label>Direction</label><span class="seg"><button type="button" data-dir="out" aria-pressed="${r.dir!=="in"}">Delivery (out)</button><button type="button" data-dir="in" aria-pressed="${r.dir==="in"}">Return (in)</button></span></div>`:""}
     ${r.type==="asset"?`<div class="fld"><label>Site type</label><span class="seg"><button type="button" data-st="trailer" aria-pressed="${r.siteType!=="standalone"}">Trailer</button><button type="button" data-st="standalone" aria-pressed="${r.siteType==="standalone"}">Stand-alone</button></span></div>`:""}
     <div class="grid2">
-      <div class="fld"><label for="f-asset">${r.type==="strip"?"UPS asset #":"Trailer / asset"}</label><input id="f-asset" value="${esc(r.asset)}" placeholder="${r.type==="strip"?"UPS358":"TRL066"}" autocapitalize="characters" autocomplete="off"></div>
+      <div class="fld"><label for="f-asset">${r.type==="strip"?"UPS asset #":r.type==="binder"?"Binder / document":"Trailer / asset"}</label><input id="f-asset" value="${esc(r.asset)}" placeholder="${r.type==="strip"?"UPS358":r.type==="binder"?"DYNASTY BINDER":"TRL066"}" autocapitalize="characters" autocomplete="off"></div>
       <div class="fld"><label for="f-job">Job #</label><input id="f-job" value="${esc(r.job)}" placeholder="SP26-0000" autocapitalize="characters" autocomplete="off"></div>
     </div>
     <div class="grid2">
@@ -347,6 +371,8 @@ function renderForm(){
       <div class="fld"><label for="f-tech">Tech</label><input id="f-tech" value="${esc(r.tech)}" placeholder="Initials" autocomplete="off"></div>
     </div>
     ${r.type==="strip"?`<div class="fld"><label>What's happening to this unit</label><div class="chips" id="f-act">${ACTIONS.map(a=>`<button type="button" class="chip" data-act="${esc(a)}" aria-pressed="${(r.f.actions||"").split(", ").includes(a)}">${esc(a)}</button>`).join("")}</div></div>`:""}
+    ${r.type==="binder"?`<div class="fld"><label>Tab list</label><span class="seg"><button type="button" data-bp="dyn" aria-pressed="${r.f.preset!=="none"}">Dynasty 41-6222</button><button type="button" data-bp="none" aria-pressed="${r.f.preset==="none"}">None (type form #)</button></span></div>
+    <div class="fld"><label>Photo size</label><span class="seg"><button type="button" data-full="0" aria-pressed="${r.f.full!=="1"}">Standard</button><button type="button" data-full="1" aria-pressed="${r.f.full==="1"}">Full res (small print)</button></span><span class="small muted">Full res is about 3× bigger. Use it for faint or tiny print.</span></div>`:""}
     ${T.fields.map(([k,l,ph])=>`<div class="fld"><label for="f-${k}">${esc(l)}</label><input id="f-${k}" data-f="${k}" value="${esc(r.f[k]||"")}" placeholder="${esc(ph)}" autocomplete="off"></div>`).join("")}
     <button class="btn amber wide" id="saveForm" type="button">${draft.edit?"Save details":"Start report"}</button>
     ${draft.edit?"":`<p class="small muted" style="margin:0">The report stays on this phone until you finish it. You can send it as many times as you need.</p>`}` : `<p class="small muted" style="margin:0">Pick what this report is for.</p>`}`;
@@ -368,17 +394,39 @@ async function openPhotoSheet(pid){
   $("sbody").innerHTML = `
     <div class="preview" id="prev"><img src="${await urlFor(p.id)}" alt="Photo"></div>
     ${p.q?(p.q.ok?`<div class="qrow good"><b>Looks OK.</b> Tap the photo to zoom and check you can read it.</div>`:p.q.issues.map(s=>`<div class="qrow warn"><b>Check:</b> ${esc(s)}</div>`).join("")):""}
-    ${r.type==="strip" ? `<div class="row"><label class="btn amber" for="p-next-shot" style="flex:1">📷 Next part<input id="p-next-shot" type="file" accept="image/*" capture="environment"></label><label class="btn ghost" for="p-more">+ Close-up<input id="p-more" type="file" accept="image/*" multiple></label></div>` + stripHtml(r,p) : `
+    ${r.type==="binder" ? binderHtml(r,p) : r.type==="strip" ? `<div class="row"><label class="btn amber" for="p-next-shot" style="flex:1">📷 Next part<input id="p-next-shot" type="file" accept="image/*" capture="environment"></label><label class="btn ghost" for="p-more">+ Close-up<input id="p-more" type="file" accept="image/*" multiple></label></div>` + stripHtml(r,p) : `
     <div class="fld"><label for="p-cap">Caption</label><textarea id="p-cap" placeholder="What is this? Tap the keyboard microphone to talk.">${esc(p.caption||"")}</textarea></div>
     ${r.type==="asset" ? tagHtml(r,p,pre,num,x) : `<details class="card" ${p.tag?"open":""}><summary class="small"><b>Different asset in this photo?</b> <span class="muted">Optional. This report is already for ${esc(r.asset||"—")}.</span></summary>${tagHtml(r,p,pre,num,x)}</details>`}`}
     <div class="row">
-      <label class="btn ${r.type==="strip"?"ghost":"amber"}" for="p-retake">Retake<input id="p-retake" type="file" accept="image/*" capture="environment"></label>
-      ${r.type==="strip"?"":`<label class="btn ghost" for="p-more">+ More of this asset<input id="p-more" type="file" accept="image/*" multiple></label>`}
+      <label class="btn ${r.type==="strip"||r.type==="binder"?"ghost":"amber"}" for="p-retake">Retake<input id="p-retake" type="file" accept="image/*" capture="environment"></label>
+      ${r.type==="strip"||r.type==="binder"?"":`<label class="btn ghost" for="p-more">+ More of this asset<input id="p-more" type="file" accept="image/*" multiple></label>`}
       ${r.photos.length>1?`<button class="btn ghost" type="button" id="p-prev">◀</button><button class="btn ghost" type="button" id="p-next">▶</button>`:""}
     </div>
     <div class="row"><button class="btn bad" type="button" id="p-del">Delete photo</button><span id="p-delask" hidden>Sure? <button class="btn bad" type="button" id="p-delyes">Delete</button></span></div>`;
   $("sheet").hidden=false; document.body.style.overflow="hidden";
 }
+function bIdx(tab,form){ return tab?tab.f.findIndex(f=>f[0]===form):-1; }
+function bNext(tab,form){ if (!tab) return null; const i=bIdx(tab,form); return tab.f[i+1]||null; }
+function bDesc(tab,form){ const f=tab&&tab.f.find(x=>x[0]===form); return f?f[1]:""; }
+function bannerHtml(r,p,tab){
+  const nx=bNext(tab,p.form);
+  const now=p.form?`${esc(p.form)}${bDesc(tab,p.form)?" · "+esc(bDesc(tab,p.form)):""} · page ${esc(p.page||1)}`:(tab?"No document picked — tap one below":"Pick the tab first");
+  return `<div class="bnow" id="b-now"><div class="lab">This photo is</div><div class="big">${now}</div>
+    ${tab?`<div class="small" style="margin-top:4px">Next document: <b>${nx?esc(nx[0])+" · "+esc(nx[1]):"end of tab"}</b></div>
+    <div class="row"><button type="button" class="btn ghost" id="b-prevdoc" ${bIdx(tab,p.form)>0?"":"disabled"}>◀ Previous doc</button><button type="button" class="btn ghost" id="b-skipdoc" ${nx?"":"disabled"}>Skip doc ▶</button></div>
+    <div class="small muted" style="margin-top:4px">Wrong label? Use these to move <i>this photo</i> to the right document.</div>`:""}</div>`; }
+function binderHtml(r,p){
+  const preset=r.f.preset!=="none", tab=preset?tabOf(p.tab):null, nx=bNext(tab,p.form);
+  return `${preset?bannerHtml(r,p,tab):""}<div class="row"><label class="btn amber bcol" for="b-next" style="flex:1;min-height:56px;font-size:18px">📷 Next page<small style="display:block;font-size:12px;font-weight:400">same document, page ${esc((p.page||1)+1)}</small><input id="b-next" type="file" accept="image/*" capture="environment"></label><label class="btn ghost bcol" for="b-newdoc" style="flex:1">📷 New document<small style="display:block;font-size:12px;font-weight:400">${nx?esc(nx[0])+" · "+esc(nx[1]):(tab?"type the form #":"")}</small><input id="b-newdoc" type="file" accept="image/*" capture="environment"></label></div>
+    ${preset?`<details class="fld" id="b-tabsd" ${p.tab?"":"open"}><summary class="small"><b>Tab:</b> <span id="b-tabname">${esc(p.tab||"pick one")}</span> <span class="muted">· tap to change</span></summary><div class="chips sm" id="b-tabs" style="margin-top:8px">${BINDER_PRESET.tabs.map(t=>`<button type="button" class="chip t-${t.c}" data-btab="${esc(t.t)}" aria-pressed="${p.tab===t.t}">${esc(t.t)}</button>`).join("")}</div></details>
+    <div class="fld" id="b-formsfld" ${tab?"":"hidden"}><label>Document</label><div class="chips sm" id="b-forms">${tab?formsHtml(tab,p):""}</div></div>`:""}
+    <div class="grid2">
+      <div class="fld"><label for="b-form">Form #${preset?" (tap above or type)":""}</label><input id="b-form" value="${esc(p.form||"")}" placeholder="41-7958" autocapitalize="characters" autocomplete="off"></div>
+      <div class="fld"><label for="b-page">Page of this document</label><div class="qty"><button type="button" class="btn ghost" data-bq="-1" aria-label="Previous page">−</button><input id="b-page" value="${esc(p.page||1)}" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><button type="button" class="btn ghost" data-bq="1" aria-label="Next page">+</button></div></div>
+    </div>
+    <div class="fld"><label>Flag this page</label><div class="chips" id="b-flags">${BFLAGS.map(([k,l])=>`<button type="button" class="chip" data-bflag="${k}" aria-pressed="${(p.flags||[]).includes(k)}">${esc(l)}</button>`).join("")}</div></div>
+    <div class="fld"><label for="p-cap">Note (optional)</label><textarea id="p-cap" placeholder="Only what the photo can't show. Tap the keyboard microphone to talk.">${esc(p.caption||"")}</textarea></div>`; }
+function formsHtml(tab,p){ return tab.f.map(([f,d,have])=>`<button type="button" class="chip${have?"":" miss"}" data-bform="${esc(f)}" aria-pressed="${p.form===f}"><b>${esc(f)}</b><small>${esc(d)}${have?"":" · not in binder"}</small></button>`).join(""); }
 function tagHtml(r,p,pre,num,x){ return `
     <div class="fld"><label>Asset tag ${r.type==="asset"?"":"(optional)"}</label><div class="chips" id="p-pre">${PREFIXES.map(([k,h])=>`<button type="button" class="chip" data-pre="${k}" aria-pressed="${pre===k}">${k}${h?`<small>${h}</small>`:""}</button>`).join("")}</div></div>
     <div class="grid2">
@@ -407,7 +455,9 @@ function extraHtml(pre,x){
     <div class="fld"><label for="x-b">HVAC unit B</label><input id="x-b" data-x="hvac_b" value="${esc(x.hvac_b||"")}" placeholder="blank if none" autocapitalize="characters" autocomplete="off"></div></div></div>`;
   return "";
 }
-function readPhoto(p){ const c=$("p-cap"), t=$("p-tag"), q=$("p-qty"); if (c) p.caption=c.value.trim(); if (t) p.tag = cur.type==="strip" ? t.value.trim() : t.value.trim().toUpperCase(); if (q) p.qty=Math.max(1,parseInt(q.value,10)||1); }
+function readPhoto(p){ const c=$("p-cap"), t=$("p-tag"), q=$("p-qty"), bf=$("b-form"), bp=$("b-page"); if (c) p.caption=c.value.trim();
+  if (bf){ p.form=bf.value.trim().toUpperCase(); p.page=Math.max(1,parseInt(bp.value,10)||1); p.tag=btag(p);
+    const home=BINDER_PRESET.tabs.find(t=>t.f.some(f=>f[0]===p.form)); if (home && cur.f.preset!=="none") p.tab=home.t; } if (t) p.tag = cur.type==="strip" ? t.value.trim() : t.value.trim().toUpperCase(); if (q) p.qty=Math.max(1,parseInt(q.value,10)||1); }
 function curPhoto(){ return cur && cur.photos.find(p=>p.id===openPhoto); }
 function setTagFromParts(){ const p=curPhoto(); if (!p) return; const pre=(document.querySelector("#p-pre [aria-pressed='true']")||{}).dataset; const n=$("p-num").value.replace(/\D/g,"");
   if (pre && pre.pre && n){ p.tag=pre.pre+n.padStart(3,"0"); $("p-tag").value=p.tag; } }
@@ -421,9 +471,11 @@ $("sheet").addEventListener("click", async e=>{
   if (e.target===$("sheet")) return closeSheet();
   // form
   if (draft){
-    const t=e.target.closest("[data-type]"); if (t){ readForm(); draft.r.type=t.dataset.type; if (t.dataset.type==="strip"){ if (!draft.r.f.actions) draft.r.f.actions="Strip for spares"; if (!draft.r.site) draft.r.site="Shop"; } renderForm(); return; }
+    const t=e.target.closest("[data-type]"); if (t){ readForm(); draft.r.type=t.dataset.type; if (t.dataset.type==="strip"){ if (!draft.r.f.actions) draft.r.f.actions="Strip for spares"; if (!draft.r.site) draft.r.site="Shop"; } if (t.dataset.type==="binder"){ if (!draft.r.asset) draft.r.asset="DYNASTY BINDER"; if (!draft.r.site) draft.r.site="Office"; } renderForm(); return; }
     const d=e.target.closest("[data-dir]"); if (d){ readForm(); draft.r.dir=d.dataset.dir; renderForm(); return; }
     const s=e.target.closest("[data-st]"); if (s){ readForm(); draft.r.siteType=s.dataset.st; renderForm(); return; }
+    const bp=e.target.closest("[data-bp]"); if (bp){ readForm(); draft.r.f.preset=bp.dataset.bp==="none"?"none":""; renderForm(); return; }
+    const fu=e.target.closest("[data-full]"); if (fu){ readForm(); draft.r.f.full=fu.dataset.full; renderForm(); return; }
     const a=e.target.closest("[data-act]"); if (a){ readForm(); const set=new Set((draft.r.f.actions||"").split(", ").filter(Boolean)); set.has(a.dataset.act)?set.delete(a.dataset.act):set.add(a.dataset.act); draft.r.f.actions=ACTIONS.filter(x=>set.has(x)).join(", "); renderForm(); return; }
     if (e.target.id==="saveForm"){ readForm(); const r=draft.r; ls.set("pr.tech",r.tech); ls.set("pr.site",r.site);
       if (!r.asset && !r.site){ toast("Enter a trailer / asset or a site"); return; }
@@ -433,6 +485,16 @@ $("sheet").addEventListener("click", async e=>{
   }
   const p=curPhoto(); if (!p) return;
   if (e.target.closest("#prev")){ $("prev").classList.toggle("zoom"); return; }
+  if (e.target.closest("#b-skipdoc")||e.target.closest("#b-prevdoc")){ readPhoto(p); const tb=tabOf(p.tab); if (!tb) return; const i=bIdx(tb,p.form), j=e.target.closest("#b-skipdoc")?i+1:i-1; if (j<0||j>=tb.f.length) return;
+    p.form=tb.f[j][0]; p.page=1; p.tag=btag(p); await db.saveRep(cur); openPhotoSheet(p.id); toast("This photo → "+p.form+" page 1"); return; }
+  const bt=e.target.closest("[data-btab]");
+  if (bt){ p.tab=bt.dataset.btab; document.querySelectorAll("[data-btab]").forEach(b=>b.setAttribute("aria-pressed", b===bt)); const tb=tabOf(p.tab); $("b-tabname").textContent=p.tab; $("b-tabsd").open=false; $("b-formsfld").hidden=!tb; $("b-forms").innerHTML=tb?formsHtml(tb,p):""; await db.saveRep(cur); openPhotoSheet(p.id); return; }
+  const bfm=e.target.closest("[data-bform]");
+  if (bfm){ $("b-form").value=bfm.dataset.bform; readPhoto(p); await db.saveRep(cur); openPhotoSheet(p.id); return; }
+  const bq=e.target.closest("[data-bq]");
+  if (bq){ const q=$("b-page"); q.value=Math.max(1,(parseInt(q.value,10)||1)+(+bq.dataset.bq)); readPhoto(p); await db.saveRep(cur); return; }
+  const bfl=e.target.closest("[data-bflag]");
+  if (bfl){ const set=new Set(p.flags||[]); set.has(bfl.dataset.bflag)?set.delete(bfl.dataset.bflag):set.add(bfl.dataset.bflag); p.flags=BFLAGS.map(x=>x[0]).filter(k=>set.has(k)); bfl.setAttribute("aria-pressed", set.has(bfl.dataset.bflag)); await db.saveRep(cur); return; }
   const qb=e.target.closest("[data-q]");
   if (qb){ const q=$("p-qty"); q.value=Math.max(1,(parseInt(q.value,10)||1)+(+qb.dataset.q)); p.qty=+q.value; await db.saveRep(cur); return; }
   const gb=e.target.closest("[data-grp]");
@@ -455,19 +517,26 @@ $("sheet").addEventListener("input", e=>{
 });
 $("sheet").addEventListener("change", async e=>{
   if (draft) return; const p=curPhoto(); if (!p) return;
-  if (e.target.id==="p-retake"){ const f=e.target.files[0]; if (!f) return; const pr=await prepare(f); await db.putBlob(p.id,pr.blob); urls.delete(p.id); p.q=pr.q; p.at=Date.now(); p.sent=0; await db.saveRep(cur); openPhotoSheet(p.id); }
+  if (e.target.id==="p-retake"){ const f=e.target.files[0]; if (!f) return; const pr=await prepare(f, prepOpt()); await db.putBlob(p.id,pr.blob); urls.delete(p.id); p.q=pr.q; p.at=Date.now(); p.sent=0; await db.saveRep(cur); openPhotoSheet(p.id); }
+  if (e.target.id==="b-next"||e.target.id==="b-newdoc"){ readPhoto(p); await db.saveRep(cur); const fs=e.target.files; if (!fs.length) return;
+    const nd=e.target.id==="b-newdoc"; const nx=nd&&cur.f.preset!=="none"?bNext(tabOf(p.tab),p.form):null; await addFiles(fs,"",false,{tab:p.tab, form:nd?(nx?nx[0]:""):p.form, page:nd?1:(p.page||1)+1});
+    const last=cur.photos[cur.photos.length-1]; if (last) openPhotoSheet(last.id); if (nd && !nx) setTimeout(()=>{ const el=$("b-form"); if (el) el.focus(); },50); return; }
   if (e.target.id==="p-next-shot"){ readPhoto(p); await db.saveRep(cur); const fs=e.target.files; if (!fs.length) return; await addFiles(fs,""); const last=cur.photos[cur.photos.length-1]; if (last) openPhotoSheet(last.id); return; }
   if (e.target.id==="p-more"){ readPhoto(p); const n=await addFiles(e.target.files, p.tag, cur.type==="strip"); toast(`Added ${n} photo${n===1?"":"s"}${p.tag?" to "+p.tag:""}`); openPhotoSheet(p.id); }
 });
 
 // ---------- adding photos ----------
-async function addFiles(list, tag, closeup){
+const prepOpt = () => cur && cur.type==="binder" ? {full:cur.f.full==="1", edges:true} : {};
+async function addFiles(list, tag, closeup, bind){
   const fs=[...list]; let n=0; let last=null;
-  for (const f of fs){ let pr; try{ pr=await prepare(f); }catch(_){ toast("Couldn't open a photo"); continue; }
-    const id=uid(); await db.putBlob(id, pr.blob); const ph={id, at:Date.now(), caption:"", tag:tag||"", q:pr.q, w:pr.w, h:pr.h, sent:0}; if (closeup) ph.closeup=true; cur.photos.push(ph); last=ph; n++; }
+  for (const f of fs){ let pr; try{ pr=await prepare(f, prepOpt()); }catch(_){ toast("Couldn't open a photo"); continue; }
+    const id=uid(); await db.putBlob(id, pr.blob); const ph={id, at:Date.now(), caption:"", tag:tag||"", q:pr.q, w:pr.w, h:pr.h, sent:0}; if (closeup) ph.closeup=true;
+    if (cur.type==="binder"){ const b=bind||{}; ph.tab=b.tab||""; ph.form=b.form||""; ph.page=(b.page||1)+n; ph.flags=[]; ph.tag=btag(ph); }
+    cur.photos.push(ph); last=ph; n++; }
   await db.saveRep(cur); renderRep(); return n;
 }
-$("cam").addEventListener("change", async e=>{ const fs=e.target.files; if (!fs.length) return; await addFiles(fs, cur.type==="strip" && !cur.photos.some(p=>p.tag==="Nameplate") ? "Nameplate" : ""); e.target.value=""; const last=cur.photos[cur.photos.length-1]; if (last) openPhotoSheet(last.id); });
+$("cam").addEventListener("change", async e=>{ const fs=e.target.files; if (!fs.length) return; const lp=cur.photos[cur.photos.length-1];
+  await addFiles(fs, cur.type==="strip" && !cur.photos.some(p=>p.tag==="Nameplate") ? "Nameplate" : "", false, cur.type==="binder"&&lp?{tab:lp.tab, form:lp.form, page:(lp.page||1)+1}:null); e.target.value=""; const last=cur.photos[cur.photos.length-1]; if (last) openPhotoSheet(last.id); });
 $("gal").addEventListener("change", async e=>{ const fs=e.target.files; if (!fs.length) return; const n=await addFiles(fs,""); e.target.value=""; toast(`Added ${n} photo${n===1?"":"s"}. Tap one to caption it.`); });
 
 // ---------- report data ----------
@@ -475,7 +544,10 @@ function reportData(r, photos, sendNo){
   return {format:"SurePower.PhotoReport.v1", app_version:VERSION, report_id:r.id, type:r.type, type_name:TYPES[r.type].name, direction:r.type==="handoff"?(r.dir==="in"?"return":"delivery"):undefined,
     asset:r.asset, site:r.site, job:r.job, tech:r.tech, site_type:r.type==="asset"?r.siteType:undefined, fields:r.f, notes:r.notes,
     send_number:sendNo, sent_at:new Date().toISOString(), photos_in_this_send:photos.length, photos_total:r.photos.length, linked_assets:r.assets,
-    photos:photos.map((p,i)=>({n:i+1, file:fileFor(p,i), tag:p.tag, qty:r.type==="strip"?(p.closeup?0:(p.qty||1)):undefined, closeup:p.closeup||undefined, caption:p.caption, taken:new Date(p.at).toISOString(), quality:p.q}))};
+    binder:r.type==="binder"?{name:r.asset, tab_list:r.f.preset==="none"?"none":BINDER_PRESET.name, full_resolution:r.f.full==="1"}:undefined,
+    photos:photos.map((p,i)=>({n:i+1, file:fileFor(p,i), tag:p.tag, qty:r.type==="strip"?(p.closeup?0:(p.qty||1)):undefined, closeup:p.closeup||undefined,
+      tab:r.type==="binder"?(p.tab||""):undefined, form:r.type==="binder"?(p.form||""):undefined, page:r.type==="binder"?(p.page||1):undefined, flags:r.type==="binder"?(p.flags||[]):undefined,
+      width:p.w, height:p.h, caption:p.caption, taken:new Date(p.at).toISOString(), quality:p.q}))};
 }
 const safe = s => String(s||"").trim().replace(/[\\/:*?"<>|]+/g,"").replace(/\s+/g," ").slice(0,60);
 function fileFor(p,i){ return `${String(i+1).padStart(3,"0")}_${(p.tag||"photo").replace(/[^A-Za-z0-9_-]+/g,"_")}.jpg`; }
@@ -555,7 +627,7 @@ figcaption b{font-size:18px}.m{color:var(--muted);font-size:13px}.notes{white-sp
 <header><h1>Sure Power Photo Report</h1><p>${esc(T.name)}${r.type==="handoff"?" · "+(r.dir==="in"?"Return":"Delivery"):""} · send ${data.send_number} · ${esc(today())}</p></header>
 <main><div class="card"><table>${rows.map(([l,v])=>`<tr><td>${esc(l)}</td><td>${esc(v)}</td></tr>`).join("")}<tr><td>Photos</td><td>${photos.length} in this send, ${r.photos.length} in the report</td></tr></table></div>
 ${r.notes?`<div class="card"><b>Notes</b><div class="notes">${esc(r.notes)}</div></div>`:""}
-${photos.map((p,i)=>`<figure><img src="${imgs[i]}" alt="${esc(p.tag||"Photo "+(i+1))}"><figcaption><b>${i+1}. ${esc(p.tag||"Photo")}${p.closeup?" (close-up)":r.type==="strip"&&(p.qty||1)>1?" ×"+p.qty:""}</b>${p.caption?`<span>${esc(p.caption)}</span>`:""}<span class="m">${esc(stamp(p.at))}${p.q&&!p.q.ok?" · phone check: "+esc(p.q.issues.join("; ")):""}</span></figcaption></figure>`).join("")}
+${photos.map((p,i)=>`<figure><img src="${imgs[i]}" alt="${esc(p.tag||"Photo "+(i+1))}"><figcaption><b>${i+1}. ${esc(p.tag||"Photo")}${r.type==="binder"&&p.tab?" · "+esc(p.tab):""}${r.type==="binder"&&(p.flags||[]).length?" · "+esc(p.flags.join(", ")):""}${p.closeup?" (close-up)":r.type==="strip"&&(p.qty||1)>1?" ×"+p.qty:""}</b>${p.caption?`<span>${esc(p.caption)}</span>`:""}<span class="m">${esc(stamp(p.at))}${p.q&&!p.q.ok?" · phone check: "+esc(p.q.issues.join("; ")):""}</span></figcaption></figure>`).join("")}
 <p class="m">Photo Report v${esc(VERSION)} · report ${esc(r.id)}</p></main>
 <script type="application/json" id="report-data">${JSON.stringify(data).replace(/</g,"\\u003c")}<\/script></body></html>`;
 }
@@ -579,7 +651,8 @@ function renderSend(){
       <button type="button" class="sendopt" data-mode="new" aria-pressed="${sendMode==="new"}" ${unsent?"":"disabled style='opacity:.5'"}><b>New photos only (${unsent})</b><span class="small muted">Everything since the last send.</span></button>
       <button type="button" class="sendopt" data-mode="all" aria-pressed="${sendMode==="all"}"><b>Whole report (${r.photos.length})</b><span class="small muted">All photos so far, for a complete copy.</span></button></div>
     <p class="small muted" style="margin:0">File name: <b>${esc(baseName(r,no))}</b></p>
-    <button class="btn ok wide" type="button" id="doShare" style="min-height:52px">Share PDF + HTML (email, text, Drive)</button>
+    <button class="btn ok wide" type="button" id="doShare" style="min-height:52px">${r.type==="binder"?"Share HTML (pick Google Drive)":"Share PDF + HTML (email, text, Drive)"}</button>
+    ${r.type==="binder"?`<p class="small muted" style="margin:0">Binder reports send <b>HTML only</b>: it holds every page photo plus report.json, at about half the size. Save PDF is still there if you want one.</p>`:""}
     <div class="grid2"><button class="btn ghost" type="button" id="doPdf">Save PDF</button><button class="btn ghost" type="button" id="doHtml">Save HTML</button></div>
     <p class="small muted" style="margin:0"><b>PDF</b> goes in the rental database. <b>HTML</b> opens nicely on phones and is what the office AI reads best. Both hold the same photos and notes.</p>
     <div id="sendnote" class="small muted"></div>`;
@@ -589,7 +662,7 @@ async function makeFiles(){
   if (!photos.length) throw new Error("nothing");
   const data=reportData(r,photos,no); const name=baseName(r,no);
   $("sendnote").textContent="Building files…";
-  const pdf=await buildPdf(r,photos,data); const html=new Blob([await buildHtml(r,photos,data)],{type:"text/html"});
+  const html=new Blob([await buildHtml(r,photos,data)],{type:"text/html"}); const pdf = r.type==="binder" ? null : await buildPdf(r,photos,data);
   return {no, photos, name, pdf, html};
 }
 async function markSent(f, how){
@@ -602,13 +675,13 @@ $("sheet").addEventListener("click", async e=>{
   try{
     if (e.target.id==="doShare"){
       const f=await makeFiles();
-      const files=[new File([f.pdf],f.name+".pdf",{type:"application/pdf"}), new File([f.html],f.name+".html",{type:"text/html"})];
+      const files = cur.type==="binder" ? [new File([f.html],f.name+".html",{type:"text/html"})] : [new File([f.pdf],f.name+".pdf",{type:"application/pdf"}), new File([f.html],f.name+".html",{type:"text/html"})];
       if (navigator.canShare && navigator.canShare({files})){ await navigator.share({files, title:f.name, text:`${f.name}: ${f.photos.length} photo${f.photos.length===1?"":"s"}`}); await markSent(f,"share"); closeSheet(); toast(`Send #${f.no} shared`); }
-      else if (navigator.canShare && navigator.canShare({files:[files[0]]})){ await navigator.share({files:[files[0]], title:f.name}); await markSent(f,"share-pdf"); closeSheet(); toast(`Send #${f.no} shared (PDF only on this phone)`); }
+      else if (cur.type!=="binder" && navigator.canShare && navigator.canShare({files:[files[0]]})){ await navigator.share({files:[files[0]], title:f.name}); await markSent(f,"share-pdf"); closeSheet(); toast(`Send #${f.no} shared (PDF only on this phone)`); }
       else { $("sendnote").textContent="This phone can't share files from here. Use Save PDF and Save HTML, then attach them."; }
     }
     if (e.target.id==="doPdf"||e.target.id==="doHtml"){
-      const f=await makeFiles(); if (e.target.id==="doPdf") saveBlob(f.pdf,f.name+".pdf"); else saveBlob(f.html,f.name+".html");
+      const f=await makeFiles(); if (e.target.id==="doPdf" && !f.pdf) f.pdf=await buildPdf(cur,f.photos,reportData(cur,f.photos,f.no)); if (e.target.id==="doPdf") saveBlob(f.pdf,f.name+".pdf"); else saveBlob(f.html,f.name+".html");
       await markSent(f, e.target.id==="doPdf"?"save-pdf":"save-html"); renderSend(); $("sendnote").textContent=`Saved ${f.name}${e.target.id==="doPdf"?".pdf":".html"} (${(((e.target.id==="doPdf")?f.pdf:f.html).size/1e6).toFixed(1)} MB). Marked as send #${f.no}.`;
     }
   }catch(err){ if (err && err.name==="AbortError"){ $("sendnote").textContent="Share cancelled. Nothing was marked as sent."; } else if (err && err.message==="nothing"){ $("sendnote").textContent="No new photos since the last send. Pick Whole report."; } else { $("sendnote").textContent="Couldn't build the files: "+((err&&err.message)||"error"); } }

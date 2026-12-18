@@ -16,6 +16,7 @@ A field photo app for Sure Power techs. It installs to the phone's home screen, 
 | Damage | Shipping or customer-site damage |
 | Delivery / return | Condition at hand-off |
 | Site photos | General and marketing |
+| Binder / manual pages | Catalog, manual or binder pages: tab and document chips (Dynasty 41-6222 list built in, or type the form #), page numbers, edge and focus checks, optional full resolution. Sends HTML only |
 
 ## How it works
 
@@ -51,6 +52,7 @@ Upload the new files over the old ones (**Add file → Upload files**), write a 
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.3.0 | 2026-12-18 | New Binder / manual pages report type, merged from the beta (v1.3.2-beta). "This photo is" banner, Next page / New document, Skip and Previous doc. Weak signal: the saved copy opens after 3 seconds. The separate beta app is retired |
 | 1.2.5 | 2026-10-27 | Misc: LBS Interface PWA (option), Capacitor PWA |
 | 1.2.4 | 2026-10-27 | Misc: OC-DI Input Relay Board (2-pin), OC-DO Output Relay Board (3-pin), Battery Interface PWA (BIB, battery cabinet) |
 | 1.2.3 | 2026-10-27 | Strip report: "Other" group renamed "Misc"; added DI and DO Alarm Relay Board (option) |

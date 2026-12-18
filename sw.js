@@ -1,16 +1,19 @@
 // Sure Power Photo Report service worker: keeps the app on the phone so it opens with no signal.
 // To publish an update: change VERSION, upload. Phones pick it up the next time they open the app with signal.
-const VERSION = "pr-2026-10-27f";
+// Weak signal: if the network hasn't answered in 3 seconds, the saved copy opens instead.
+const VERSION = "pr-2026-12-18a";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("pr-") && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+const cached = () => caches.open(VERSION).then(c => c.match("index.html", {ignoreSearch: true}).then(m => m || c.match("./")));
 self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
   if (r.mode === "navigate") {
-    // network first for the page (fresh when online), cached copy when offline
-    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(VERSION).then(x => x.put("index.html", c)); return res; })
-      .catch(() => caches.match("index.html", {ignoreSearch: true}).then(m => m || caches.match("./"))));
+    // network first (fresh when signal is good), but give up after 3 s and open the saved copy
+    const net = fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(VERSION).then(x => x.put("index.html", c)); } return res; });
+    const timeout = new Promise(res => setTimeout(() => cached().then(m => m && res(m)), 3000));
+    e.respondWith(Promise.race([net.catch(() => cached()), timeout]));
     return;
   }
-  e.respondWith(caches.match(r, {ignoreSearch: true}).then(m => m || fetch(r)));
+  e.respondWith(caches.open(VERSION).then(c => c.match(r, {ignoreSearch: true})).then(m => m || fetch(r)));
 });

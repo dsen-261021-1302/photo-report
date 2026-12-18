@@ -1,7 +1,7 @@
 {
   "name": "Sure Power Photo Report",
   "short_name": "Photo Report",
-  "description": "Field photo reports for Sure Power: asset capture, startup, load test, troubleshooting, damage, delivery and site photos. Works offline.",
+  "description": "Field photo reports for Sure Power: asset capture, strip, startup, load test, troubleshooting, damage, delivery, binder pages and site photos. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
